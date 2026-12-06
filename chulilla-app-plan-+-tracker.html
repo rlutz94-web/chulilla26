@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f1216" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Chulilla-Block</title>
+<style>
+  :root { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f1216; color: #e8e6e1; padding: 0 0 90px; max-width: 640px; margin: 0 auto; }
+  .hero { background: linear-gradient(135deg, #1c232c, #232b36); border-bottom: 1px solid #2c3540; border-radius: 0 0 16px 16px; padding: 16px 14px 14px; }
+  .hero h1 { font-size: 20px; }
+  .hero .sub { color: #9aa4b0; font-size: 12.5px; margin-top: 3px; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .badge { background: #26303c; border-radius: 999px; padding: 5px 11px; font-size: 12px; color: #c8ccd2; }
+  .badge.hot { background: #ff6b35; color: #14181c; font-weight: 700; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #141a21; border-top: 1px solid #2c3540; display: flex; z-index: 50; max-width: 640px; margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex: 1; background: none; border: none; color: #9aa4b0; font-size: 11px; padding: 9px 0 8px; font-family: inherit; }
+  nav button .ic { display: block; font-size: 20px; margin-bottom: 2px; }
+  nav button.on { color: #ff9463; }
+  section { display: none; padding: 14px 12px 10px; }
+  section.on { display: block; }
+  h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 1.1px; color: #ff9463; margin: 20px 0 10px; }
+  .card { background: #1a2028; border: 1px solid #2c3540; border-radius: 14px; padding: 13px 14px; margin-bottom: 8px; }
+  .card .t { font-weight: 700; font-size: 15px; }
+  .card .d { font-size: 13px; color: #c8ccd2; margin-top: 5px; line-height: 1.5; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .chk { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #3a4652; background: none; font-size: 15px; color: #3a4652; line-height: 1; }
+  .chk.done { border-color: #4caf6d; background: #14301f; color: #4caf6d; }
+  .daycard { display: flex; gap: 11px; align-items: flex-start; }
+  .daycard .info { flex: 1; }
+  .datechip { font-size: 11px; color: #9aa4b0; }
+  .today { font-size: 11px; color: #ff9463; font-weight: 700; letter-spacing: .5px; }
+  .btn { display: block; width: 100%; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; font-family: inherit; background: #ff6b35; color: #14181c; margin-top: 10px; }
+  .btn.sec { background: #26303c; color: #e8e6e1; font-weight: 500; }
+  .btn.done { background: #14301f; color: #7fe0a0; }
+  .light { border-radius: 12px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 7px; line-height: 1.5; }
+  .light b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .light.g { background: #12281c; border: 1px solid #1e4a34; } .light.y { background: #2a2413; border: 1px solid #55471c; } .light.r { background: #2b1517; border: 1px solid #57272a; }
+  .lg { color: #93e6a3; } .ly { color: #ffd08a; } .lr { color: #ff8a8a; }
+  details { background: #1a2028; border: 1px solid #2c3540; border-radius: 14px; margin-bottom: 8px; }
+  summary { cursor: pointer; padding: 13px 14px; font-weight: 700; font-size: 14px; list-style: none; display: flex; align-items: center; gap: 9px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; margin-left: auto; color: #ff9463; font-size: 18px; }
+  details[open] summary::after { content: "–"; }
+  .inner { padding: 2px 14px 14px; font-size: 13px; color: #c8ccd2; line-height: 1.55; }
+  .inner ul { padding-left: 18px; } .inner li { margin: 6px 0; }
+  .inner strong { color: #e8e6e1; }
+  form label { display: block; font-size: 11.5px; color: #9aa4b0; margin: 12px 0 4px; letter-spacing: .3px; }
+  form input, form select { width: 100%; background: #141a21; border: 1px solid #3a4652; color: #e8e6e1; border-radius: 10px; padding: 11px; font-size: 15px; font-family: inherit; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .entry { display: flex; gap: 8px; align-items: center; background: #1a2028; border: 1px solid #2c3540; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; font-size: 13px; }
+  .entry .amp { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 3px 8px; margin-left: auto; }
+  .amp.g { background: #12281c; color: #93e6a3; } .amp.y { background: #2a2413; color: #ffd08a; } .amp.r { background: #2b1517; color: #ff8a8a; }
+  .big { font-size: 22px; font-weight: 800; }
+  .mut { color: #9aa4b0; font-size: 12.5px; }
+  svg.chart { width: 100%; height: auto; background: #141a21; border-radius: 12px; border: 1px solid #2c3540; }
+  textarea { width: 100%; background: #141a21; border: 1px solid #3a4652; color: #c8ccd2; border-radius: 10px; padding: 10px; font-size: 12px; font-family: monospace; min-height: 90px; display: none; }
+  .foot { text-align: center; color: #5b6673; font-size: 11.5px; margin-top: 22px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🧗 Chulilla-Block</h1>
+  <div class="sub">7.12.2026 – 8.1.2027 · Zug am 26.12. · Erster Klettertag 28.12.</div>
+  <div class="badges">
+    <span class="badge hot" id="cd">–</span>
+    <span class="badge" id="store"></span>
+    <span class="badge" id="ampBadge">🚦 Ampel: Basis wird kalibriert</span>
+  </div>
+</div>
+
+<!-- ================= HEUTE ================= -->
+<section id="tab-heute" class="on">
+  <div class="card" id="todayCard"></div>
+  <button class="btn" id="todayBtn" onclick="toggleToday()">✓ Training abhaken</button>
+  <h2>🚦 Die Ampel-Regeln</h2>
+  <div class="light g"><b class="lg">🟢 Grün: Basis ±1</b>Plan läuft normal, volle Dosis.</div>
+  <div class="light y"><b class="ly">🟡 Gelb: +2 über Basis</b>Intensität drosseln, Reha eine Stufe tiefer.</div>
+  <div class="light r"><b class="lr">🔴 Rot: +3 oder 2× gelb</b>Flare-Protokoll: 2–3 Tage nur Daily Routine + leicht, dann eine Stufe drunter weiter.</div>
+  <h2>📌 Fixe Regeln</h2>
+  <div class="card"><div class="d">
+    <strong>Limit-Deckel:</strong> max. 1 limitierender Go pro Trainingstag, kein Go wenn „platt".<br>
+    <strong>Schmerz:</strong> Reha 1–3/10 okay, 4 = Deckel.<br>
+    <strong>Kollagen:</strong> 15 g + Vit C, ~1 h vor Reha, Hangs, Kilter, Reutlingen.<br>
+    <strong>Morgens:</strong> No-Hangs, Dehnungen, Wert in den Tracker (Tab 📈).
+  </div></div>
+</section>
+
+<!-- ================= PLAN ================= -->
+<section id="tab-plan">
+  <h2>📅 Nächste 14 Tage (antippen zum Abhaken)</h2>
+  <div id="planList"></div>
+  <h2>📋 Session-Details</h2>
+  <details><summary>🖐️ Max Hangs · Montag</summary><div class="inner"><ul>
+    <li>Warm-up 10–15 min + 2–3 leichte Hänge.</li>
+    <li><strong>5 Hänge à 7–10 s, 20 mm, 3 min Pause.</strong> Sub-maximal!</li>
+    <li>Gewichte: 7.12. 19,5 kg · 14.12. 20,0–20,25 kg · 21.12. Deload 17,5 kg (nur 3 Hänge).</li>
+    <li>Ellenbogen: bis 3/10 okay, 4 = Ende. Mittelfinger links: wächst es über 2 Sessions, Gewicht nicht erhöhen, halboffen hängen.</li>
+  </ul></div></details>
+  <details><summary>💪 Reha A / B · Di &amp; Fr</summary><div class="inner"><ul>
+    <li>Morgens. Kollagen 15 g + Vit C ~1 h vorher.</li>
+    <li>Wrist Curls, Reverse Curls, Hammer, beide Arme.</li>
+    <li>Schmerz 1–3/10 okay, 4 = Deckel. Grüne Woche = Gewicht eine Stufe hoch.</li>
+  </ul></div></details>
+  <details><summary>🧗 Kilter, harte Boulder · Mi</summary><div class="inner"><ul>
+    <li>Warm-up 15 min + Pyramide 2× 6a/6b/6c, 1–2× 7a.</li>
+    <li><strong>4–6 harte Boulder, max. 3–4 Versuche je Boulder.</strong> „Platt" = Ende. 90-Min-Cap.</li>
+  </ul></div></details>
+  <details><summary>⛓️ Reutlingen · Do</summary><div class="inner"><ul>
+    <li>Warm-up 10–15 min + 2–3 Routen gestaffelt.</li>
+    <li><strong>Fall-Block 10–15 min</strong>: Stufe 0–2 am 10.12., Stufe 3–4 am 17.12. Angst vor/nach 0–10 notieren. Erst weitersteigen bei Vor-Angst unter 3.</li>
+    <li><strong>1 Go 9-</strong> (letzter 17.12.), keine Wiederholung „auf Verdacht".</li>
+    <li>Kraft-Ausdauer: <strong>2–3× Doppel-Auffahrt ~7a/+</strong> (hoch, ablassen, sofort wieder hoch), 4 min Pause, letzter Durchgang nah am Versagen. Pacing wie im Projekt, nicht racen.</li>
+    <li>Warm-down ARC 10–15 min.</li>
+  </ul></div></details>
+  <details><summary>🔁 Ausdauer + Kraft · Sa</summary><div class="inner"><ul>
+    <li><strong>Kern: 10 Auffahrten à ~1 min, je 1 min Pause, Route ~6b+/6c</strong>, steil + abwechslungsreich. Nasenatmen möglich, Pump erst bei Auffahrt 8–10, sonst Route runter. 2 Sätze (5./12.12.) · 3 Sätze (19.12.). Steigern über Sätze, nie Schwierigkeit.</li>
+    <li>Benchmark: feste ~7a, Auffahrten bis zum Fall zählen, am 19./20.12. wiederholen.</li>
+    <li><strong>Kraftblock 25–30 min</strong>: Dips 3× 8–12 · Klimmzüge 3× 6–10 · Rudern 3× 10–12 · Hangwaage (Stange, nicht 20-mm-Kante!) 3× 10–20 s/Seite · Pallof Press 3× 10/Seite · optional Face Pulls.</li>
+  </ul></div></details>
+  <details><summary>🛌 Regeneration 5x3 + ARC · Fr/So/Trip-Ruhetage</summary><div class="inner">
+    3× 5 min ganz leicht (~6a), 3 min Pause. Null Pump ist perfekt, plaudern möglich. ARC-Variante: 20–30 min durchgehend. Beide beschleunigen die lokale Erholung, ruhetag-tauglich. Nur wenn du dich danach besser fühlst.
+  </div></details>
+  <details><summary>🇪🇸 Chulilla kompakt</summary><div class="inner"><ul>
+    <li>Rhythmus 2:1 · Hybrid-Tag ist Normalformat: Warm-up + 2–3 Goes 7c-Kandidat + 4–6 Routen 7a/7a+.</li>
+    <li><strong>Vor dem ersten Go: ein bewusster kontrollierter Fall</strong> (Ledges checken). Commitment-Ritual.</li>
+    <li>Kandidaten: Nibelungalos 7c (El Algarrobo) · Sex symbol 7c 38 m (Pantano) · Los Posaderos 7c+ (El Ramallar). Kein Fortschritt nach 2 Limit-Tagen = wechseln.</li>
+    <li>Haut: abends feilen + Balsam, vorsorglich tapen, max. 3–4 h pro Tag.</li>
+  </ul></div></details>
+</section>
+
+<!-- ================= TRACKER ================= -->
+<section id="tab-tracker">
+  <h2>✏️ Morgentest eintragen</h2>
+  <div class="card">
+    <form id="tform" onsubmit="saveEntry(event)">
+      <label>Datum</label>
+      <input type="date" id="f-date" required />
+      <div class="grid2">
+        <div><label>Palpation LINKS (0–10)</label><input type="number" id="f-pl" min="0" max="10" step="1" placeholder="z. B. 0" /></div>
+        <div><label>Palpation RECHTS (0–10)</label><input type="number" id="f-pr" min="0" max="10" step="1" placeholder="z. B. 2" /></div>
+        <div><label>Iso-Test RECHTS (0–10)</label><input type="number" id="f-iso" min="0" max="10" step="1" placeholder="z. B. 2" /></div>
+        <div><label>Ruhegefühl RECHTS (0–10)</label><input type="number" id="f-ru" min="0" max="10" step="1" placeholder="z. B. 1" /></div>
+      </div>
+      <label>Gestrige Belastung</label>
+      <select id="f-load">
+        <option value="">–</option><option>Reha</option><option>Kilter</option><option>Seil</option><option>Fels</option><option>Laufen</option><option>Frei</option>
+      </select>
+      <button class="btn" type="submit">💾 Eintrag speichern</button>
+    </form>
+  </div>
+  <h2>🚦 Status</h2>
+  <div class="card" id="statusCard"><div class="d">Kalibrierung: trage 7 Tage lang ein, dann berechnet die App deine Basis und die Ampel.</div></div>
+  <h2>📈 Verlauf</h2>
+  <div id="chartWrap"><div class="card"><div class="d">Sobald Einträge da sind, erscheint hier automatisch der Chart (Palpation rechts + Iso-Test).</div></div></div>
+  <h2>🗂️ Einträge</h2>
+  <div id="entryList"></div>
+  <h2>💾 Backup</h2>
+  <button class="btn sec" onclick="exportData()">Daten anzeigen (zum Kopieren)</button>
+  <button class="btn sec" onclick="importData()">Daten aus Text wiederherstellen</button>
+  <textarea id="io"></textarea>
+  <div class="foot">Tipp: Daten leben in diesem Browser. Vor Trip-Start einmal exportieren und per Nachricht an dich selbst schicken.</div>
+</section>
+
+<nav>
+  <button class="on" data-tab="heute" onclick="showTab('heute',this)"><span class="ic">☀️</span>Heute</button>
+  <button data-tab="plan" onclick="showTab('plan',this)"><span class="ic">📅</span>Plan</button>
+  <button data-tab="tracker" onclick="showTab('tracker',this)"><span class="ic">📈</span>Tracker</button>
+</nav>
+
+<script>
+/* ---------- Storage (mit Fallback, falls Vorschau-Sandbox kein localStorage erlaubt) ---------- */
+var canStore = false, mem = {};
+try { localStorage.setItem("__t","1"); localStorage.removeItem("__t"); canStore = true; } catch(e) {}
+function loadData() {
+  if (canStore) { try { return JSON.parse(localStorage.getItem("chulillaApp") || "{}"); } catch(e) { return {}; } }
+  return mem;
+}
+function persist(d) {
+  if (canStore) { try { localStorage.setItem("chulillaApp", JSON.stringify(d)); } catch(e) {} }
+  else { mem = d; }
+  renderAll();
+}
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- Kalender / Session-Plan ---------- */
+function dkey(d) { return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
+function p(s) { return s.slice(8) + "." + s.slice(5,7) + "."; }
+var WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+var OVER = {
+  "2026-12-10": "⛓️ Reutlingen: Fall-Leiter Stufe 0–2 + 9- Go + Doppel-Auffahrten ~7a/+",
+  "2026-12-17": "⛓️ Reutlingen: LETZTER 9- Go + Fall-Leiter Stufe 3–4 + Doppel-Auffahrten",
+  "2026-12-19": "🔁 Ausdauer 3 SÄTZE (Session des Blocks) + Kraftblock + Benchmark-Test",
+  "2026-12-21": "🖐️ Max Hangs DELoad: 17,5 kg, nur 3 Hänge",
+  "2026-12-23": "🧗 Kilter light 60 min (letztes Klettern vor dem Trip)",
+  "2026-12-24": "🎄 Heiligabend: frei",
+  "2026-12-25": "💪 Reha B light + packen (Tape, Feile, Balsam, Kollagen, Protein)",
+  "2026-12-26": "🚆 Zug nach Chulilla: locker bewegen, gut essen, schlafen",
+  "2026-12-27": "🛬 Ankunft: spazieren, einkaufen, früh schlafen",
+  "2026-12-28": "🧗 Chulilla Tag 1: Ankomm-Volumen, 3–4 h, kein Projektieren",
+  "2026-12-29": "🧗 Chulilla Tag 2: Volumen + Kalibrierungs-Route 7a+/7b",
+  "2026-12-30": "🛌 Ruhetag (optional Continuity 5x3 / ARC 20 min)",
+  "2026-12-31": "🧗 Chulilla Tag 3: Volumen · Abend: Silvester moderat",
+  "2027-01-01": "🧗 Chulilla Tag 4: erster Limit-Tag, 7c-Kandidat (vorher 1 kontrollierter Fall)",
+  "2027-01-02": "🛌 Ruhetag",
+  "2027-01-03": "🧗 Chulilla Tag 5: Volumen",
+  "2027-01-04": "🧗 Chulilla Tag 6: Limit-Tag",
+  "2027-01-05": "🛌 Ruhetag",
+  "2027-01-06": "🧗 Chulilla Tag 7: Limit-Tag, beste Projekte",
+  "2027-01-07": "🧗 Chulilla Tag 8: Finale",
+  "2027-01-08": "🏠 Rückreise"
+};
+function sessionFor(d) {
+  var k = dkey(d);
+  if (OVER[k]) return OVER[k];
+  var w = d.getDay();
+  if (w === 1) return "🖐️ Max Hangs: 5 Hänge à 7–10 s, 20 mm, 3 min Pause (Gewicht siehe Details)";
+  if (w === 2) return "💪 Reha A morgens (Kollagen 1 h vorher) + laufen 30–40 min optional";
+  if (w === 3) return "🧗 Kilter: harte Boulder, 4–6 Stück, 90-Min-Cap";
+  if (w === 4) return "⛓️ Reutlingen: Fall-Block + 9- Go + Doppel-Auffahrten ~7a/+";
+  if (w === 5) return "💪 Reha B morgens + optional Continuity 5x3 oder ARC";
+  if (w === 6) return "🔁 Ausdauer: 10× 1 min/1 min (2 Sätze, ~6b+/6c) + Kraftblock 25–30 min";
+  return "🛌 Frei · laufen optional · Morgenwert nicht vergessen";
+}
+
+/* ---------- Rendering ---------- */
+function renderAll() {
+  var data = loadData();
+  var today = new Date(); today.setHours(0,0,0,0);
+  var tk = dkey(today);
+
+  /* Heute */
+  var s = sessionFor(today);
+  var isDone = !!(data.done && data.done[tk]);
+  document.getElementById("todayCard").innerHTML =
+    '<div class="today">HEUTE · ' + WD[today.getDay()] + ", " + tk.split("-").reverse().join(".") + '</div>' +
+    '<div class="t" style="margin-top:6px">' + esc(s) + '</div>' +
+    '<div class="mut" style="margin-top:8px">Kollagen 15 g + Vit C ~1 h vorher, falls heute belastet wird.</div>';
+  var b = document.getElementById("todayBtn");
+  b.textContent = isDone ? "✓ Erledigt, gut gemacht!" : "✓ Training abhaken";
+  b.className = "btn" + (isDone ? " done" : "");
+
+  /* Plan */
+  var html = "";
+  for (var i = 0; i < 14; i++) {
+    var d = new Date(today); d.setDate(d.getDate() + i);
+    var k = dkey(d);
+    var dn = !!(data.done && data.done[k]);
+    html += '<div class="card daycard"><button class="chk' + (dn ? " done" : "") + '" onclick="toggleDone(\'' + k + '\')" title="Abhaken">' + (dn ? "✓" : "") + '</button><div class="info">' +
+      '<div class="datechip">' + WD[d.getDay()] + ", " + p(k) + (i === 0 ? ' · <span class="today">HEUTE</span>' : "") + '</div>' +
+      '<div style="font-size:13.5px; margin-top:3px; line-height:1.45">' + esc(sessionFor(d)) + '</div></div></div>';
+  }
+  document.getElementById("planList").innerHTML = html;
+
+  /* Tracker */
+  var vals = data.values || {};
+  var keys = Object.keys(vals).sort();
+  var status = document.getElementById("statusCard");
+  var basisPr = null, basisIso = null;
+  if (keys.length > 0) {
+    var first7 = keys.slice(0, 7);
+    var sumPr = 0, nPr = 0, sumIso = 0, nIso = 0;
+    first7.forEach(function(k) { if (vals[k].pr !== null && vals[k].pr !== "" && vals[k].pr !== undefined) { sumPr += Number(vals[k].pr); nPr++; } if (vals[k].iso !== null && vals[k].iso !== "" && vals[k].iso !== undefined) { sumIso += Number(vals[k].iso); nIso++; } });
+    if (nPr > 0) basisPr = Math.round(sumPr / nPr * 10) / 10;
+    if (nIso > 0) basisIso = Math.round(sumIso / nIso * 10) / 10;
+  }
+  var lastK = keys[keys.length - 1];
+  var ampHtml = '<div class="d">Kalibrierung: ' + Math.min(keys.length, 7) + ' von 7 Tagen eingetragen. ' + (keys.length >= 7 ? "Basis steht!" : "Weiter so.") + '</div>';
+  if (keys.length >= 7 && lastK && vals[lastK].pr !== "") {
+    var delta = Math.round((Number(vals[lastK].pr) - basisPr) * 10) / 10;
+    var st = delta <= 1 ? ["g", "🟢 Grün (" + delta + " über Basis)", "Plan läuft normal."] : (delta <= 2 ? ["y", "🟡 Gelb (" + delta + " über Basis)", "Intensität drosseln, Reha eine Stufe tiefer."] : ["r", "🔴 Rot (" + delta + " über Basis)", "Flare-Protokoll: 2–3 Tage leicht, dann eine Stufe drunter."]);
+    ampHtml = '<div class="big">' + (basisPr !== null ? delta : "–") + '</div><div class="mut">Distanz zur Basis (Palpation rechts, Basis Ø ' + basisPr + ', Iso-Basis Ø ' + (basisIso ?? "–") + ')</div>' +
+      '<div class="light ' + st[0] + '" style="margin-top:10px"><b class="l' + st[0] + '">' + st[1] + '</b>' + st[2] + '</div>';
+    document.getElementById("ampBadge").textContent = "🚦 " + st[1];
+  }
+  status.innerHTML = ampHtml;
+
+  /* Chart */
+  var cw = document.getElementById("chartWrap");
+  if (keys.length >= 2) {
+    var W = 560, H = 220, pad = { l: 26, r: 8, t: 12, b: 26 };
+    var xs = keys.map(function(k, i) { return pad.l + (i * (W - pad.l - pad.r)) / Math.max(1, keys.length - 1); });
+    function y(v) { return pad.t + (1 - v / 10) * (H - pad.t - pad.b); }
+    var lines = "", dots = "", labels = "";
+    [["pr", "#ff8a5c"], ["iso", "#5cc8c0"]].forEach(function(cfg) {
+      var pts = [];
+      keys.forEach(function(k, i) {
+        var v = vals[k][cfg[0]];
+        if (v !== "" && v !== null && v !== undefined) { var vv = Math.min(10, Math.max(0, Number(v))); pts.push(xs[i] + "," + y(vv).toFixed(1)); }
+      });
+      if (pts.length > 1) lines += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + cfg[1] + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+      keys.forEach(function(k, i) {
+        var v = vals[k][cfg[0]];
+        if (v !== "" && v !== null && v !== undefined) {
+          var vv = Math.min(10, Math.max(0, Number(v)));
+          var col = "#5b6673";
+          if (basisPr !== null) { var dl = vv - basisPr; col = dl <= 1 ? "#4caf6d" : (dl <= 2 ? "#d9a514" : "#e05c5c"); }
+          if (cfg[0] === "pr") dots += '<circle cx="' + xs[i] + '" cy="' + y(vv).toFixed(1) + '" r="4" fill="' + col + '" stroke="#0f1216" stroke-width="1.5"/>';
+        }
+      });
+    });
+    if (basisPr !== null) lines += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(basisPr).toFixed(1) + '" y2="' + y(basisPr).toFixed(1) + '" stroke="#9aa4b0" stroke-dasharray="5 4" stroke-width="1"/>';
+    for (var g = 0; g <= 10; g += 5) { lines += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#232b36" stroke-width="1"/>' + '<text x="4" y="' + (y(g) + 4) + '" fill="#5b6673" font-size="11">' + g + '</text>'; }
+    keys.forEach(function(k, i) { if (i % Math.ceil(keys.length / 6) === 0) labels += '<text x="' + xs[i] + '" y="' + (H - 8) + '" fill="#5b6673" font-size="10" text-anchor="middle">' + p(k) + '</text>'; });
+    cw.innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + lines + dots + labels + '</svg>' +
+      '<div class="mut" style="margin-top:6px"><span class="dot" style="background:#ff8a5c"></span>Palpation rechts &nbsp; <span class="dot" style="background:#5cc8c0"></span>Iso-Test &nbsp; <span class="dot" style="background:#9aa4b0"></span>Basis &nbsp;· Punkte färben sich nach Ampel</div>';
+  } else {
+    cw.innerHTML = '<div class="card"><div class="d">Ab 2 Einträgen erscheint hier der Chart.</div></div>';
+  }
+
+  /* Liste */
+  var listHtml = "";
+  keys.slice(-8).reverse().forEach(function(k) {
+    var v = vals[k];
+    var lab = v.pr !== "" && v.pr !== null && v.pr !== undefined ? Math.round((Number(v.pr) - (basisPr ?? Number(v.pr))) * 10) / 10 : null;
+    var cls = lab === null ? "" : (lab <= 1 ? "g" : (lab <= 2 ? "y" : "r"));
+    listHtml += '<div class="entry"><div><b>' + p(k) + '</b> · Palp ' + (v.pr ?? "–") + ' · Iso ' + (v.iso ?? "–") + ' · Ruhe ' + (v.ru ?? "–") + (v.load ? ' · ' + esc(v.load) : "") + '</div>' +
+      (lab !== null ? '<span class="amp ' + cls + '">' + (lab > 0 ? "+" : "") + lab + '</span>' : "") + '</div>';
+  });
+  document.getElementById("entryList").innerHTML = listHtml || '<div class="mut">Noch keine Einträge.</div>';
+
+  /* Speicher-Badge */
+  document.getElementById("store").innerHTML = canStore ? '<span class="dot" style="background:#4caf6d"></span>Daten werden lokal gespeichert' : '<span class="dot" style="background:#d9a514"></span>Vorschau ohne Speicherung';
+}
+
+/* ---------- Aktionen ---------- */
+function showTab(name, btn) {
+  ["heute", "plan", "tracker"].forEach(function(t) { document.getElementById("tab-" + t).className = t === name ? "on" : ""; });
+  document.querySelectorAll("nav button").forEach(function(b) { b.className = b === btn ? "on" : ""; });
+}
+function toggleDone(k) {
+  var d = loadData(); d.done = d.done || {}; d.done[k] = !d.done[k]; persist(d);
+}
+function toggleToday() {
+  var t = new Date(); t.setHours(0,0,0,0);
+  toggleDone(dkey(t));
+}
+function saveEntry(ev) {
+  ev.preventDefault();
+  var k = document.getElementById("f-date").value;
+  if (!k) return;
+  var d = loadData(); d.values = d.values || {};
+  d.values[k] = {
+    pl: document.getElementById("f-pl").value,
+    pr: document.getElementById("f-pr").value,
+    iso: document.getElementById("f-iso").value,
+    ru: document.getElementById("f-ru").value,
+    load: document.getElementById("f-load").value
+  };
+  persist(d);
+  document.getElementById("f-pl").value = ""; document.getElementById("f-pr").value = ""; document.getElementById("f-iso").value = ""; document.getElementById("f-ru").value = "";
+}
+function exportData() {
+  var t = document.getElementById("io");
+  t.style.display = "block";
+  t.value = JSON.stringify(loadData());
+}
+function importData() {
+  var t = document.getElementById("io");
+  t.style.display = "block";
+  t.value = "";
+  t.placeholder = "Backup-Text hier einfügen, dann nocheinmal auf den Button drücken";
+  if (t.value && t.value.trim().length > 2) return;
+  t.onblur = function() {
+    try { var d = JSON.parse(t.value); persist(d); t.style.display = "none"; } catch(e) { alert("Das war kein gültiges Backup."); }
+  };
+}
+
+/* ---------- Init ---------- */
+(function() {
+  var t = new Date(); t.setHours(0,0,0,0);
+  document.getElementById("f-date").value = dkey(t);
+  var target = new Date("2026-12-26T09:00:00");
+  var days = Math.ceil((target - new Date()) / 86400000);
+  document.getElementById("cd").textContent = days > 1 ? "🚆 Zug in " + days + " Tagen" : "🚆 Zugtag!";
+  renderAll();
+})();
+</script>
+</body>
+</html>
